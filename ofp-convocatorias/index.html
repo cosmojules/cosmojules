@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OFP · Catálogo Estratégico de Convocatorias</title>
+<style>
+:root{
+  --ofp:#6a167b; --ofp-dark:#471052; --ofp-soft:#f2e8f5; --ofp-pale:#faf6fb;
+  --ink:#24202a; --muted:#6f6875; --line:#dfd3e3; --card:#ffffff;
+  --green:#176c48; --green-bg:#e7f5ed; --amber:#9d6000; --amber-bg:#fff2d8;
+  --red:#b12f38; --red-bg:#fde9eb; --blue:#245c9b; --blue-bg:#e9f0fa;
+  --shadow:0 7px 24px rgba(68,26,78,.09);
+  --radius:11px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f7f4f8;color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--ofp);text-decoration:none}
+a:hover{text-decoration:underline}
+.skip{position:absolute;left:-10000px;top:auto}
+.skip:focus{left:12px;top:12px;background:white;padding:10px;z-index:1000;border-radius:7px}
+
+header{background:linear-gradient(135deg,#4a1056 0%,#6a167b 60%,#822790 100%);color:white;padding:34px max(4vw,26px) 28px}
+.header-row{max-width:1560px;margin:auto;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center}
+.logo-card{background:white;border-radius:14px;padding:12px;box-shadow:0 8px 30px #0003}
+.logo{width:160px;height:auto;display:block}
+.eyebrow{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#ead9ef}
+h1{font-size:38px;line-height:1.04;margin:5px 0 8px;max-width:850px}
+header p{margin:0;color:#efe4f2;max-width:900px;font-size:15px}
+.version{text-align:right;color:#ead9ef;font-size:12px;font-weight:700;line-height:1.6}
+.stats{max-width:1560px;margin:22px auto 0;display:flex;gap:10px;flex-wrap:wrap}
+.stats span{background:#ffffff15;border:1px solid #ffffff30;border-radius:10px;padding:10px 15px;min-width:125px}
+.stats strong{display:block;font-size:25px;color:white}
+.stats small{color:#ead9ef}
+
+.nav{background:#fff;border-bottom:1px solid var(--line);padding:8px max(4vw,26px);display:flex;gap:4px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:30;box-shadow:0 3px 12px #0000000b}
+.nav button{border:0;background:transparent;color:#4e3655;padding:9px 12px;border-radius:7px;font-weight:750}
+.nav button:hover{background:var(--ofp-soft)}
+.nav button[aria-selected="true"]{background:var(--ofp);color:white}
+.nav .spacer{flex:1}
+.nav .monitor-badge{font-size:11px;background:#eef7f1;color:#1d6b49;border:1px solid #cce6d7;padding:6px 9px;border-radius:999px;font-weight:800}
+
+.workspace{max-width:1560px;margin:auto;padding:22px max(4vw,26px);display:grid;grid-template-columns:275px 1fr;gap:20px}
+.filters{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;align-self:start;position:sticky;top:65px;max-height:calc(100vh - 86px);overflow:auto;box-shadow:var(--shadow)}
+.filter-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.filter-title h2{font-size:18px;color:var(--ofp);margin:0}
+.filter-title button{border:0;background:transparent;color:var(--ofp);font-weight:800;padding:4px}
+.field{display:block;margin:11px 0}
+.field span{display:block;font-size:11px;font-weight:800;color:#604f65;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.field select,.field input{width:100%;border:1px solid #d7cadb;border-radius:7px;padding:9px;background:white;color:#302834}
+.filter-note{font-size:11px;color:var(--muted);padding:9px;background:#faf7fb;border-radius:7px;margin-top:12px}
+
+.results-panel{min-width:0}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:11px;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:11px}
+.search-wrap{flex:1 1 350px;position:relative}
+.search{width:100%;border:1px solid #d4c5d8;border-radius:8px;padding:10px 12px 10px 35px;background:white}
+.search-icon{position:absolute;left:11px;top:9px;color:#8b7790}
+.toolbar select,.toolbar button{border:1px solid #d7cadb;border-radius:7px;background:#fff;padding:8px 9px;color:#4f3a55}
+.toolbar button.active{background:var(--ofp);color:white;border-color:var(--ofp)}
+.toolbar button:hover{background:var(--ofp-soft)}
+.toolbar button.active:hover{background:var(--ofp)}
+.mobile-filters{display:none!important}
+
+.result-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 2px 13px}
+#resultCount{font-weight:850;color:var(--ofp);font-size:15px}
+.chip{display:inline-block;background:#eee3f1;color:#5b2d65;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:800}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.call{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;display:flex;flex-direction:column;gap:8px;transition:transform .15s ease,box-shadow .15s ease}
+.call:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(68,26,78,.13)}
+.call-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.call-id{font-size:11px;font-weight:850;color:#8b7790;letter-spacing:.04em}
+.save{border:0;background:#f4eef6;color:#6a167b;border-radius:999px;width:31px;height:31px;font-size:17px;line-height:1}
+.save.saved{background:#6a167b;color:white}
+.call h3{font-size:18px;line-height:1.25;color:var(--ofp);margin:0}
+.call .funder{font-weight:700;color:#4e3e54}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.badge{display:inline-block;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:850}
+.ok{background:var(--green-bg);color:var(--green)} .warn{background:var(--amber-bg);color:var(--amber)}
+.bad{background:var(--red-bg);color:var(--red)} .info{background:var(--blue-bg);color:var(--blue)} .neutral{background:#eee;color:#555}
+.call p{margin:0}
+.small{font-size:12px;color:var(--muted)}
+.card-actions{margin-top:auto;display:flex;gap:7px;flex-wrap:wrap;padding-top:3px}
+.card-actions button,.card-actions a{border:0;background:#eee5f1;color:var(--ofp);padding:7px 10px;border-radius:7px;font-weight:800}
+.card-actions .primary{background:var(--ofp);color:white}
+
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:1450px}
+th,td{padding:9px;text-align:left;border-bottom:1px solid #ece4ee;vertical-align:top}
+th{background:#efe3f3;color:#4d1f57;position:sticky;top:0;z-index:2}
+tr:hover td{background:#fcf9fd}
+
+.empty{background:white;border:1px solid var(--line);padding:38px;border-radius:var(--radius);text-align:center;box-shadow:var(--shadow)}
+.empty h3{color:var(--ofp);font-size:20px;margin:0 0 5px}
+.empty button{background:var(--ofp);color:white;border:0;padding:8px 12px;border-radius:7px;font-weight:800}
+
+.page{max-width:1560px;margin:auto;padding:24px max(4vw,26px)}
+.page[hidden]{display:none}
+.page h2{color:var(--ofp);font-size:26px}
+.notice{background:#f5edf7;border-left:4px solid var(--ofp);padding:13px 15px;border-radius:7px;margin-bottom:15px}
+.project-grid,.family-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:13px}
+.project,.family-card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.project h3,.family-card h3{margin:0 0 6px;color:var(--ofp)}
+.family-card strong{font-size:27px;color:var(--ofp)}
+.monitor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.monitor-card{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+.monitor-card h3{color:var(--ofp);margin-top:0}
+
+dialog{width:min(1000px,95vw);max-height:92vh;border:0;border-radius:14px;padding:0;box-shadow:0 24px 80px #0005}
+dialog::backdrop{background:#0008}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;padding:13px 17px;background:linear-gradient(90deg,#571163,#7e228d);color:white}
+.dialog-head button{border:0;background:white;color:var(--ofp);border-radius:7px;padding:7px 10px;font-weight:800}
+.dialog-content{padding:18px;overflow:auto;max-height:82vh}
+.detail-hero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.detail-hero h2{margin:0;color:var(--ofp);font-size:24px}
+.detail-score{font-size:28px;font-weight:900;color:var(--ofp);background:#f4eaf6;padding:10px 14px;border-radius:10px;text-align:center}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}
+.details div{background:#faf7fb;border:1px solid #ede4ef;padding:10px;border-radius:8px}
+.details dt{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:#796a7c;font-weight:800}
+.details dd{margin:3px 0 0}
+
+.toast{position:fixed;right:20px;bottom:20px;background:#2d2630;color:white;padding:10px 14px;border-radius:8px;z-index:100}
+.footer{max-width:1560px;margin:0 auto 30px;padding:0 max(4vw,26px);color:#817586;font-size:12px}
+@media(max-width:900px){
+  header{padding:22px 18px} .header-row{grid-template-columns:auto 1fr} .version{display:none} .logo{width:105px}
+  h1{font-size:26px} .workspace{display:block;padding:18px 14px} .filters{display:none;position:static;max-height:none;margin-bottom:12px}
+  .filters.open{display:block} .mobile-filters{display:inline-block!important} .grid{grid-template-columns:1fr} .monitor-grid{grid-template-columns:1fr}
+  .details{grid-template-columns:1fr} .nav{padding:7px 10px}
+}
+@media print{.nav,.filters,.toolbar,.save,.card-actions,.mobile-filters{display:none!important}.workspace{display:block;padding:0}.call{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<a href="#catalog-main" class="skip">Saltar al catálogo</a>
+
+<header>
+<div class="header-row">
+  <div class="logo-card"><img class="logo" src="data:image/jpeg;base64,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" alt="Organización Femenina Popular"></div>
+  <div>
+    <div class="eyebrow">Organización Femenina Popular · Gestión estratégica de recursos</div>
+    <h1>Convocatorias para sostener, ampliar y transformar.</h1>
+    <p>Catálogo maestro de oportunidades de financiación, cooperación, premios, fondos y alianzas para la OFP. Histórico 2026 + monitoreo permanente.</p>
+  </div>
+  <div class="version">V6 · 3 DIC 2026<br>Edición portable · Sin conexión</div>
+</div>
+<div class="stats" id="stats"></div>
+</header>
+
+<nav class="nav" aria-label="Secciones">
+  <button data-page="catalog" aria-selected="true">Catálogo</button>
+  <button data-page="families" aria-selected="false">Clasificación</button>
+  <button data-page="projects" aria-selected="false">Banco de proyectos</button>
+  <button data-page="saved" aria-selected="false">Priorizadas por OFP</button>
+  <button data-page="monitor" aria-selected="false">Monitor L/J</button>
+  <button data-page="method" aria-selected="false">Estrategia 2026</button>
+  <button data-page="data" aria-selected="false">Respaldo</button>
+  <span class="spacer"></span>
+  <span class="monitor-badge">● Monitoreo lunes y jueves</span>
+</nav>
+
+<main>
+<section id="page-catalog" class="workspace">
+  <aside id="filters" class="filters">
+    <div class="filter-title"><h2>Refinar selección</h2><button id="reset">Restablecer</button></div>
+    <label class="field"><span>Familia temática</span><select id="theme_family"><option value="">Todas</option></select></label>
+    <label class="field"><span>Origen</span><select id="source"><option value="">Todos</option></select></label>
+    <label class="field"><span>Decisión</span><select id="decision"><option value="">Todas</option></select></label>
+    <label class="field"><span>Prioridad</span><select id="priority"><option value="">Todas</option></select></label>
+    <label class="field"><span>Estado</span><select id="status"><option value="">Todos</option></select></label>
+    <label class="field"><span>Tipo de fuente</span><select id="category"><option value="">Todos</option></select></label>
+    <label class="field"><span>Ámbito</span><select id="scope"><option value="">Todos</option></select></label>
+    <label class="field"><span>Línea OFP</span><select id="line"><option value="">Todas</option></select></label>
+    <label class="field"><span>Proyecto asociado</span><select id="project"><option value="">Todos</option></select></label>
+    <label class="field"><span>Idioma</span><select id="language"><option value="">Todos</option></select></label>
+    <label class="field"><span>Elegibilidad</span><select id="eligibility"><option value="">Todas</option></select></label>
+    <div class="filter-note">Los filtros se combinan entre sí. Ejemplo: <b>Género + Colombia + Alta + Casa Refugio</b>.</div>
+  </aside>
+
+  <div class="results-panel" id="catalog-main">
+    <div class="toolbar">
+      <button class="mobile-filters" id="toggleFilters">Filtros</button>
+      <div class="search-wrap"><span class="search-icon">⌕</span><input id="search" class="search" type="search" placeholder="Buscar por palabra: género, RSPO, clima, Alemania, empleo..."></div>
+      <select id="sort">
+        <option value="score">Ordenar por puntaje</option>
+        <option value="name">Nombre A–Z</option>
+        <option value="deadline">Próximo cierre</option>
+        <option value="priority">Prioridad</option>
+      </select>
+      <select id="group">
+        <option value="">Sin agrupar</option>
+        <option value="theme_family">Familia temática</option>
+        <option value="priority">Prioridad</option>
+        <option value="decision">Decisión</option>
+        <option value="project">Proyecto</option>
+        <option value="source">Origen</option>
+      </select>
+      <button id="cardsView" class="active">Tarjetas</button>
+      <button id="tableView">Tabla</button>
+      <button id="exportCSV">CSV</button>
+    </div>
+    <div class="result-meta"><span id="resultCount"></span><span id="activeFilters"></span></div>
+    <div id="results"></div>
+  </div>
+</section>
+
+<section id="page-families" class="page" hidden>
+  <h2>Clasificación estratégica</h2>
+  <p class="notice">La clasificación temática permite ver dónde existe mayor densidad de oportunidades y qué líneas necesitan mayor prospección.</p>
+  <div id="familyGrid" class="family-grid"></div>
+</section>
+
+<section id="page-projects" class="page" hidden>
+  <h2>Banco de proyectos OFP</h2>
+  <p class="notice">El banco permite responder más rápido a nuevas convocatorias: adaptar un concepto maduro es preferible a formular siempre desde cero.</p>
+  <div id="projectsList" class="project-grid"></div>
+</section>
+
+<section id="page-saved" class="page" hidden>
+  <h2>Priorizadas por el equipo OFP</h2>
+  <p class="notice">Esta vista refleja una decisión humana independiente del puntaje automático. Marca ★ en cualquier convocatoria para conservarla aquí.</p>
+  <div id="savedList" class="grid"></div>
+</section>
+
+<section id="page-monitor" class="page" hidden>
+  <h2>Monitor periódico de oportunidades</h2>
+  <div class="monitor-grid">
+    <div class="monitor-card"><h3>Lunes y jueves</h3><p>El monitor busca nuevas oportunidades y cambios relevantes dos veces por semana.</p></div>
+    <div class="monitor-card"><h3>Filtro OFP</h3><p>Evalúa misión, territorio, elegibilidad, accesibilidad, esfuerzo, alianzas, plazo y proyecto asociado.</p></div>
+    <div class="monitor-card"><h3>Salida estructurada</h3><p>Entrega tabla priorizada y JSON compatible con este catálogo para agregar o actualizar registros.</p></div>
+  </div>
+  <h3>Fuentes priorizadas</h3>
+  <p>UE, ONU Mujeres, PNUD, UNESCO, AECID, GIZ, IKI, embajadas, Equality Fund, Global Fund for Women, FRIDA, BID, FONTAGRO, Common Fund for Commodities, RSPO, MinCulturas, MinIgualdad, MinAmbiente, Prosperidad Social, SECOP y fundaciones privadas.</p>
+  <h3>Regla de decisión</h3>
+  <p><span class="badge ok">APLICAR</span> <span class="badge warn">PREPARAR</span> <span class="badge warn">BUSCAR ALIANZA</span> <span class="badge info">MONITOREAR</span> <span class="badge bad">NO APLICAR</span></p>
+</section>
+
+<section id="page-method" class="page" hidden>
+  <h2>Estrategia construida durante 2026</h2>
+  <ol>
+    <li><b>Mapeo de fuentes:</b> cooperación internacional, fondos públicos, privados, fundaciones y redes feministas.</li>
+    <li><b>Filtro de elegibilidad y pertinencia:</b> territorio, naturaleza jurídica, monto, plazo, contrapartida, idioma, socios y afinidad.</li>
+    <li><b>Alistamiento institucional:</b> documentos legales, estados financieros, brochures, trayectoria, traducciones y soportes.</li>
+    <li><b>Banco de proyectos:</b> conceptos reutilizables surgidos de experiencias y líneas estratégicas de la OFP.</li>
+    <li><b>Formulación:</b> problema, objetivos, teoría de cambio, resultados, indicadores, presupuesto, cronograma y riesgos.</li>
+    <li><b>Alianzas:</b> cooperación, academia, organizaciones sociales, instituciones públicas y sector privado.</li>
+    <li><b>Presentación y seguimiento:</b> plataformas, anexos, confirmaciones, resultados y trazabilidad.</li>
+    <li><b>Aprendizaje:</b> razones de descarte, retroalimentación y mejoras para nuevas ventanas.</li>
+  </ol>
+</section>
+
+<section id="page-data" class="page" hidden>
+  <h2>Respaldo y actualización</h2>
+  <p class="notice">Los datos y favoritos se guardan en este navegador. Puedes exportar el catálogo completo o importar el JSON generado por el monitor.</p>
+  <p>
+    <button id="exportJSON">Exportar JSON</button>
+    <label style="display:inline-block;background:#eee5f1;color:var(--ofp);padding:8px 10px;border-radius:7px;cursor:pointer;font-weight:800">
+      Importar JSON del monitor <input id="importJSON" type="file" accept=".json" hidden>
+    </label>
+    <button id="restore">Restaurar base inicial</button>
+  </p>
+  <p id="importStatus" class="small"></p>
+</section>
+</main>
+
+<div class="footer">OFP · Catálogo estratégico de convocatorias · Archivo HTML autónomo, portable y sin dependencias externas.</div>
+
+<dialog id="detailDialog">
+  <div class="dialog-head"><strong id="dialogTitle">Ficha</strong><button id="closeDialog">Cerrar</button></div>
+  <div id="dialogContent" class="dialog-content"></div>
+</dialog>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const INITIAL={"opportunities": [{"name": "Alstom Corporate Foundation", "funder": "Alstom Foundation", "source": "Histórico 2026", "category": "Fundación / cooperación", "scope": "Internacional", "territory": "Colombia / internacional", "period": "Marzo", "deadline": "", "amount": "Por verificar", "status": "Prospectada", "priority": "Media", "decision": "MONITOREAR", "project": "Fortalecimiento institucional", "line": "Desarrollo social / fortalecimiento", "eligibility": "Condicionada a patrocinio/circulación interna", "counterpart": "Por verificar", "partners": "Patrocinio interno Alstom", "language": "Por verificar", "fit": 3, "access": 2, "eligibility_score": 3, "effort": 2, "alliance": 3, "reason": "Se realizó contacto institucional y se recibió respuesta; depende de patrocinio interno.", "url": "", "id": "OFP-001", "theme_family": "FORTALECIMIENTO"}, {"name": "EU Accelerator", "funder": "Unión Europea / programa europeo", "source": "Histórico 2026", "category": "Aceleración / financiación", "scope": "Internacional", "territory": "Europa / internacional", "period": "Marzo-Abril", "deadline": "", "amount": "Por verificar", "status": "Revisada", "priority": "Media", "decision": "MONITOREAR", "project": "Fortalecimiento organizacional", "line": "Escalamiento / fortalecimiento", "eligibility": "Por verificar", "counterpart": "Por verificar", "partners": "Por verificar", "language": "Por verificar", "fit": 3, "access": 3, "eligibility_score": 3, "effort": 3, "alliance": 3, "reason": "Se organizó carpeta de trabajo y seguimiento documental.", "url": "", "id": "OFP-002", "theme_family": "FORTALECIMIENTO"}, {"name": "Expertise France / POPS", "funder": "Expertise France", "source": "Histórico 2026", "category": "Cooperación", "scope": "Internacional", "territory": "Internacional / Colombia", "period": "Abril", "deadline": "2026-04-21", "amount": "Por verificar", "status": "Presentada", "priority": "Alta", "decision": "SEGUIMIENTO", "project": "Derechos de las mujeres / fortalecimiento", "line": "Derechos de las mujeres / fortalecimiento", "eligibility": "Elegible", "counterpart": "Por verificar", "partners": "Por verificar", "language": "Por verificar", "fit": 4, "access": 4, "eligibility_score": 5, "effort": 4, "alliance": 3, "reason": "Aplicación preparada y presentada el 21 de abril de 2026.", "url": "", "id": "OFP-003", "theme_family": "GÉNERO Y DERECHOS · FORTALECIMIENTO"}, {"name": "UNESCO – IFCD 2026", "funder": "UNESCO / IFCD", "source": "Histórico 2026", "category": "Cultura", "scope": "Internacional", "territory": "Internacional", "period": "Abril-Mayo", "deadline": "", "amount": "Por verificar", "status": "Presentada", "priority": "Alta", "decision": "REVISAR FUTURA EDICIÓN", "project": "Casa Museo y memoria feminista", "line": "Cultura / memoria / participación", "eligibility": "Elegible", "counterpart": "Por verificar", "partners": "No necesariamente", "language": "Por verificar", "fit": 4, "access": 4, "eligibility_score": 5, "effort": 4, "alliance": 2, "reason": "Postulación internacional trabajada y presentada.", "url": "", "id": "OFP-004", "theme_family": "PAZ Y PARTICIPACIÓN · CULTURA Y MEMORIA"}, {"name": "Cultura Latinoamérica 2026", "funder": "Convocatoria Cultura Latinoamérica", "source": "Histórico 2026", "category": "Cultura", "scope": "Regional", "territory": "América Latina", "period": "Mayo", "deadline": "", "amount": "Por verificar", "status": "Presentada", "priority": "Alta", "decision": "REVISAR FUTURA EDICIÓN", "project": "Casa Museo y memoria feminista", "line": "Cultura / memoria / participación", "eligibility": "Elegible", "counterpart": "Por verificar", "partners": "Por verificar", "language": "Español", "fit": 4, "access": 4, "eligibility_score": 5, "effort": 3, "alliance": 2, "reason": "Postulación recibida por plataforma.", "url": "", "id": "OFP-005", "theme_family": "PAZ Y PARTICIPACIÓN · CULTURA Y MEMORIA"}, {"name": "Diputación de Valencia – Atelier/OFP", "funder": "Diputación de Valencia / Atelier", "source": "Histórico 2026", "category": "Cooperación descentralizada", "scope": "Internacional", "territory": "España / Colombia", "period": "Junio", "deadline": "", "amount": "Por verificar", "status": "Formulada / registrada", "priority": "Alta", "decision": "DAR SEGUIMIENTO", "project": "Derechos de las mujeres / territorio", "line": "Derechos de las mujeres / desarrollo territorial", "eligibility": "Vía aliado", "counterpart": "Según convocatoria", "partners": "Atelier", "language": "Español", "fit": 5, "access": 4, "eligibility_score": 4, "effort": 4, "alliance": 5, "reason": "Se consolidó documentación técnica, presupuestal e institucional.", "url": "", "id": "OFP-006", "theme_family": "GÉNERO Y DERECHOS"}, {"name": "Casa Refugio Lebrija", "funder": "Entidad territorial / contratación pública", "source": "Histórico 2026", "category": "Contratación / convenio", "scope": "Colombia", "territory": "Lebrija, Santander", "period": "Junio-Agosto", "deadline": "", "amount": "Por verificar", "status": "Propuesta preparada", "priority": "Alta", "decision": "APLICAR CUANDO ABRA", "project": "Casa Refugio", "line": "Prevención y atención de VBG", "eligibility": "Elegible", "counterpart": "Según proceso", "partners": "No necesariamente", "language": "Español", "fit": 5, "access": 5, "eligibility_score": 5, "effort": 3, "alliance": 2, "reason": "Se estructuró propuesta y se apoyó consolidación documental para SECOP.", "url": "", "id": "OFP-007", "theme_family": "GÉNERO Y DERECHOS"}, {"name": "Escuela de Formación – Barrancabermeja", "funder": "Entidad territorial / aliado local", "source": "Histórico 2026", "category": "Proyecto local", "scope": "Colombia", "territory": "Barrancabermeja", "period": "Junio", "deadline": "", "amount": "Por verificar", "status": "Propuesta preparada", "priority": "Media", "decision": "MONITOREAR", "project": "Escuela de Formación de Mujeres", "line": "Formación / liderazgo / derechos", "eligibility": "Elegible", "counterpart": "Por verificar", "partners": "No necesariamente", "language": "Español", "fit": 5, "access": 5, "eligibility_score": 5, "effort": 3, "alliance": 2, "reason": "Se diseñó propuesta para proceso formativo.", "url": "", "id": "OFP-008", "theme_family": "OTRAS OPORTUNIDADES"}, {"name": "NED", "funder": "National Endowment for Democracy", "source": "Histórico 2026", "category": "Democracia / derechos", "scope": "Internacional", "territory": "Internacional / Colombia", "period": "Junio-Julio", "deadline": "", "amount": "Por verificar", "status": "Proceso de aplicación", "priority": "Alta", "decision": "REVISAR PRÓXIMA VENTANA", "project": "Derechos / participación / democracia", "line": "Derechos / participación / democracia", "eligibility": "Por verificar en nueva edición", "counterpart": "Por verificar", "partners": "No necesariamente", "language": "Inglés", "fit": 5, "access": 4, "eligibility_score": 4, "effort": 4, "alliance": 2, "reason": "Se trabajó convocatoria y cierre documental.", "url": "", "id": "OFP-009", "theme_family": "PAZ Y PARTICIPACIÓN"}, {"name": "EU-LAC 2026", "funder": "Programa EU-LAC", "source": "Histórico 2026", "category": "Cooperación", "scope": "Internacional", "territory": "América Latina / Europa", "period": "Julio", "deadline": "", "amount": "EUR 231.854 solicitados", "status": "No adjudicada", "priority": "Alta", "decision": "REUTILIZAR APRENDIZAJES", "project": "Mujeres Productoras del Magdalena Medio", "line": "Autonomía económica / agroecología / innovación digital", "eligibility": "Elegible", "counterpart": "Según convocatoria", "partners": "Sí / cooperación", "language": "Inglés / español según fase", "fit": 5, "access": 4, "eligibility_score": 5, "effort": 5, "alliance": 4, "reason": "Generó un concepto maduro y reutilizable; se solicitó retroalimentación.", "url": "", "id": "OFP-010", "theme_family": "AUTONOMÍA ECONÓMICA · CLIMA Y TERRITORIO"}, {"name": "Lululemon Community Wellbeing", "funder": "lululemon / Goodstack", "source": "Histórico 2026", "category": "Bienestar comunitario", "scope": "Internacional", "territory": "Internacional", "period": "Julio", "deadline": "", "amount": "Por verificar", "status": "En revisión documental", "priority": "Media", "decision": "DAR SEGUIMIENTO", "project": "Bienestar / autonomía / cuidado", "line": "Bienestar / mujeres / comunidad", "eligibility": "Elegible sujeto a debida diligencia", "counterpart": "Por verificar", "partners": "No necesariamente", "language": "Inglés", "fit": 4, "access": 4, "eligibility_score": 4, "effort": 3, "alliance": 2, "reason": "Goodstack solicitó soportes adicionales de registro sin ánimo de lucro.", "url": "", "id": "OFP-011", "theme_family": "GÉNERO Y DERECHOS"}, {"name": "Lipman Family Prize 2027", "funder": "University of Pennsylvania – Lipman Family Prize", "source": "Histórico 2026", "category": "Premio / fortalecimiento", "scope": "Internacional", "territory": "Internacional", "period": "Julio", "deadline": "", "amount": "Por verificar", "status": "Preseleccionada", "priority": "Alta", "decision": "DAR SEGUIMIENTO", "project": "Portafolio institucional OFP", "line": "Innovación social / impacto", "eligibility": "Elegible", "counterpart": "No identificado", "partners": "No obligatorio", "language": "Inglés", "fit": 5, "access": 4, "eligibility_score": 5, "effort": 4, "alliance": 2, "reason": "La OFP superó el filtro inicial e ingresó a aplicación completa.", "url": "", "id": "OFP-012", "theme_family": "FORTALECIMIENTO"}, {"name": "AECID – Memoria (Atelier/OFP)", "funder": "AECID / Atelier", "source": "Histórico 2026", "category": "Cooperación española", "scope": "Internacional", "territory": "España / Colombia", "period": "Agosto", "deadline": "", "amount": "Por verificar", "status": "Formulada", "priority": "Alta", "decision": "DAR SEGUIMIENTO", "project": "Derechos de las mujeres / territorio", "line": "Derechos de las mujeres / cooperación", "eligibility": "Vía aliado / consorcio", "counterpart": "Según convocatoria", "partners": "Atelier", "language": "Español", "fit": 5, "access": 4, "eligibility_score": 4, "effort": 5, "alliance": 5, "reason": "Existe trabajo técnico y documental acumulado.", "url": "", "id": "OFP-013", "theme_family": "GÉNERO Y DERECHOS · CULTURA Y MEMORIA"}, {"name": "Equality Fund – CONECTAR", "funder": "Equality Fund", "source": "Histórico 2026", "category": "Fondo feminista", "scope": "Internacional", "territory": "Internacional", "period": "Septiembre", "deadline": "", "amount": "Por verificar", "status": "Trabajada", "priority": "Alta", "decision": "REVISAR PRÓXIMA VENTANA", "project": "Fortalecimiento institucional / movimiento de mujeres", "line": "Derechos de las mujeres / fortalecimiento feminista", "eligibility": "Alta afinidad; verificar ventana vigente", "counterpart": "Por verificar", "partners": "No necesariamente", "language": "Inglés / español según convocatoria", "fit": 5, "access": 4, "eligibility_score": 5, "effort": 4, "alliance": 2, "reason": "Muy alta afinidad política y programática con la OFP.", "url": "", "id": "OFP-014", "theme_family": "GÉNERO Y DERECHOS · FORTALECIMIENTO"}, {"name": "Berraquera", "funder": "Convocatoria Berraquera", "source": "Histórico 2026", "category": "Fortalecimiento / emprendimiento", "scope": "Colombia", "territory": "Colombia", "period": "Septiembre", "deadline": "", "amount": "Por verificar", "status": "Apoyada", "priority": "Media", "decision": "SEGUIMIENTO", "project": "Autonomía económica", "line": "Autonomía económica / fortalecimiento", "eligibility": "Elegible", "counterpart": "Por verificar", "partners": "No necesario", "language": "Español", "fit": 4, "access": 5, "eligibility_score": 5, "effort": 2, "alliance": 2, "reason": "Se acompañó el registro para la convocatoria.", "url": "", "id": "OFP-015", "theme_family": "AUTONOMÍA ECONÓMICA · FORTALECIMIENTO"}, {"name": "#PensarConOtros 2026", "funder": "Convocatoria #PensarConOtros", "source": "Histórico 2026", "category": "Innovación social", "scope": "Colombia", "territory": "Colombia", "period": "Octubre", "deadline": "", "amount": "Por verificar", "status": "Presentada", "priority": "Alta", "decision": "SEGUIMIENTO", "project": "Portafolio OFP", "line": "Innovación social / organización comunitaria", "eligibility": "Elegible", "counterpart": "Por verificar", "partners": "No necesario", "language": "Español", "fit": 4, "access": 5, "eligibility_score": 5, "effort": 3, "alliance": 2, "reason": "Postulación formalmente recibida.", "url": "", "id": "OFP-016", "theme_family": "PAZ Y PARTICIPACIÓN · FORTALECIMIENTO"}, {"name": "DD. HH. 2027 – Embajada de Alemania", "funder": "Embajada de Alemania en Colombia", "source": "Histórico 2026", "category": "Derechos humanos", "scope": "Colombia", "territory": "Colombia", "period": "Octubre", "deadline": "", "amount": "Por verificar", "status": "Nota conceptual formulada", "priority": "Alta", "decision": "DAR SEGUIMIENTO", "project": "Barrancabermeja después del petróleo", "line": "Derechos humanos / transición energética / paz", "eligibility": "Elegible", "counterpart": "Por verificar", "partners": "No obligatorio", "language": "Español / inglés según fase", "fit": 5, "access": 4, "eligibility_score": 5, "effort": 3, "alliance": 2, "reason": "Existe nota conceptual madura sobre transición energética justa, derechos y paz.", "url": "https://bogota.diplo.de/co-es/2805862-2805862", "id": "OFP-017", "theme_family": "GÉNERO Y DERECHOS · PAZ Y PARTICIPACIÓN"}, {"name": "IKI Medium Grants 2026 – Región Esponja Feminista", "funder": "International Climate Initiative (IKI)", "source": "Histórico 2026 / actual", "category": "Cooperación climática internacional", "scope": "Internacional", "territory": "Global Sur / Colombia", "period": "Noviembre-Diciembre", "deadline": "2027-01-12", "amount": "EUR 300.000–800.000", "status": "En formulación", "priority": "Muy alta", "decision": "APLICAR", "project": "Región Esponja Feminista", "line": "Clima / habilidades verdes / economía de las mujeres", "eligibility": "Elegible vía consorcio", "counterpart": "Revisar términos", "partners": "Hochschule Hof + UPB + OFP", "language": "Inglés", "fit": 5, "access": 4, "eligibility_score": 4, "effort": 5, "alliance": 5, "reason": "Alta alineación temática y estructura de consorcio en marcha.", "url": "https://www.international-climate-initiative.com/en/find-funding/medium-grants/medium-grants-2026/", "id": "OFP-018", "theme_family": "GÉNERO Y DERECHOS · AUTONOMÍA ECONÓMICA · CLIMA Y TERRITORIO"}, {"name": "FONTAGRO 2027", "funder": "FONTAGRO / BID / IICA", "source": "Histórico 2026 / actual", "category": "I+D+i agroalimentaria", "scope": "Regional", "territory": "América Latina y el Caribe", "period": "Noviembre", "deadline": "2027-04-30", "amount": "Hasta USD 250.000", "status": "Priorizada 2027", "priority": "Alta", "decision": "BUSCAR ALIANZA", "project": "Mujeres Productoras del Magdalena Medio", "line": "Agroecología / innovación / mujeres productoras", "eligibility": "No recomendable sola; requiere consorcio", "counterpart": "Sí / relevante", "partners": "Consorcio regional + entidad pública de investigación", "language": "Español / según términos", "fit": 5, "access": 3, "eligibility_score": 3, "effort": 5, "alliance": 5, "reason": "La OFP puede aportar validación territorial, mujeres productoras, adopción y escalamiento social.", "url": "https://fontagro.org/es/iniciativas/convocatorias/convocatoria-2027", "id": "OFP-019", "theme_family": "GÉNERO Y DERECHOS · AUTONOMÍA ECONÓMICA · CLIMA Y TERRITORIO · FORTALECIMIENTO"}, {"name": "PNUD + Medio Ambiente República Dominicana", "funder": "PNUD / Ministerio de Medio Ambiente RD", "source": "Histórico 2026", "category": "Ambiente comunitario", "scope": "República Dominicana", "territory": "República Dominicana", "period": "Noviembre", "deadline": "2026-11-13", "amount": "Hasta USD 50.000", "status": "Descartada", "priority": "Baja", "decision": "NO APLICAR", "project": "", "line": "Ambiente / comunidad", "eligibility": "No elegible territorialmente", "counterpart": "Por verificar", "partners": "No relevante", "language": "Español", "fit": 3, "access": 1, "eligibility_score": 1, "effort": 2, "alliance": 2, "reason": "No viable para la OFP por alcance territorial.", "url": "", "id": "OFP-020", "theme_family": "CLIMA Y TERRITORIO"}, {"name": "Fondo MARENA – Pro-Naturaleza", "funder": "Fondo MARENA", "source": "Histórico 2026", "category": "Fondo ambiental", "scope": "República Dominicana", "territory": "República Dominicana", "period": "Noviembre", "deadline": "2026-12-09", "amount": "Por verificar", "status": "Descartada", "priority": "Baja", "decision": "NO APLICAR", "project": "", "line": "Biodiversidad / adaptación / restauración", "eligibility": "No elegible territorial/jurídicamente", "counterpart": "Por verificar", "partners": "No relevante", "language": "Español", "fit": 3, "access": 1, "eligibility_score": 1, "effort": 2, "alliance": 2, "reason": "La OFP no cumple el requisito territorial/jurídico para postulación directa.", "url": "", "id": "OFP-021", "theme_family": "CLIMA Y TERRITORIO"}, {"name": "Draper Richards Kaplan Foundation", "funder": "DRK Foundation", "source": "Histórico 2026", "category": "Fundación privada", "scope": "Internacional", "territory": "Internacional", "period": "2026", "deadline": "", "amount": "Por verificar", "status": "Identificada", "priority": "Media", "decision": "ANALIZAR", "project": "Empleo para Todas / Portafolio OFP", "line": "Innovación social / escalamiento", "eligibility": "Por verificar", "counterpart": "Por verificar", "partners": "No obligatorio", "language": "Inglés", "fit": 4, "access": 3, "eligibility_score": 3, "effort": 4, "alliance": 2, "reason": "Puede ser útil para innovación social; requiere revisar ciclo y elegibilidad.", "url": "", "id": "OFP-022", "theme_family": "FORTALECIMIENTO"}, {"name": "Box Impact Fund", "funder": "Box Impact Fund", "source": "Histórico 2026", "category": "Fundación privada", "scope": "Internacional", "territory": "Internacional", "period": "2026", "deadline": "", "amount": "Por verificar", "status": "Identificada", "priority": "Media", "decision": "ANALIZAR", "project": "Fortalecimiento institucional", "line": "Impacto social / fortalecimiento", "eligibility": "Por verificar", "counterpart": "Por verificar", "partners": "Por verificar", "language": "Inglés", "fit": 3, "access": 3, "eligibility_score": 3, "effort": 3, "alliance": 2, "reason": "Oportunidad prospectada; requiere verificación actualizada.", "url": "", "id": "OFP-023", "theme_family": "FORTALECIMIENTO"}, {"name": "Thriving Farmers, Resilient Ecosystems", "funder": "Common Fund for Commodities", "source": "Histórico 2026", "category": "Agricultura / commodities", "scope": "Internacional", "territory": "Internacional", "period": "2026", "deadline": "", "amount": "Por verificar", "status": "Identificada", "priority": "Media", "decision": "ANALIZAR", "project": "Mujeres Productoras del Magdalena Medio", "line": "Agricultura / resiliencia / medios de vida", "eligibility": "Por verificar", "counterpart": "Posiblemente", "partners": "Posiblemente consorcio", "language": "Inglés", "fit": 4, "access": 3, "eligibility_score": 3, "effort": 5, "alliance": 4, "reason": "Potencial para mujeres productoras y agroecología.", "url": "", "id": "OFP-024", "theme_family": "GÉNERO Y DERECHOS · AUTONOMÍA ECONÓMICA · CLIMA Y TERRITORIO · CULTURA Y MEMORIA"}, {"name": "Ministerio de las Culturas – convocatorias", "funder": "Ministerio de las Culturas, las Artes y los Saberes", "source": "Histórico 2026", "category": "Fondo público nacional", "scope": "Colombia", "territory": "Colombia", "period": "2026", "deadline": "", "amount": "Variable", "status": "Identificada", "priority": "Media", "decision": "MONITOREAR", "project": "Casa Museo y memoria feminista", "line": "Cultura / memoria / patrimonio", "eligibility": "Alta", "counterpart": "Según programa", "partners": "Según programa", "language": "Español", "fit": 4, "access": 5, "eligibility_score": 5, "effort": 3, "alliance": 2, "reason": "Alta accesibilidad institucional y buena afinidad con memoria y cultura.", "url": "", "id": "OFP-025", "theme_family": "CULTURA Y MEMORIA"}, {"name": "RSPO Community Outreach and Engagement Programme – Phase 2 Colombia", "funder": "Roundtable on Sustainable Palm Oil (RSPO)", "source": "Actual / monitoreo inicial", "category": "Derechos humanos / sostenibilidad / participación comunitaria", "scope": "Colombia", "territory": "Colombia / zonas palmeras", "period": "Diciembre", "deadline": "2026-12-18", "amount": "USD 200.000 aprox.", "status": "Prioritaria - en revisión", "priority": "Muy alta", "decision": "REVISAR Y FORMULAR", "project": "Guardianas / Mujeres Productoras / Empleo para Todas", "line": "Derechos humanos / género / participación / ruralidad", "eligibility": "OSC/ONG elegible; validar experiencia en contextos palmeros", "counterpart": "Revisar términos", "partners": "No necesariamente, pero alianzas pueden fortalecer", "language": "Inglés", "fit": 5, "access": 4, "eligibility_score": 4, "effort": 3, "alliance": 3, "reason": "Alto ajuste con la experiencia territorial, de derechos y de género de la OFP; verificar evidencia directa en territorios palmeros.", "url": "https://rspo.org/call-for-proposals-rspo-community-outreach-and-engagement-programme-phase-2-colombia/", "id": "OFP-026", "theme_family": "GÉNERO Y DERECHOS · CLIMA Y TERRITORIO · PAZ Y PARTICIPACIÓN"}], "projects": [["Mujeres Productoras del Magdalena Medio", "Autonomía económica, transición agroecológica e innovación digital con perspectiva ecofeminista", "Desarrollado y presentado", "EU-LAC / FONTAGRO / CFC / cooperación UE", "Actualizar con lecciones EU-LAC y adaptar a fondos agro/clima."], ["Región Esponja Feminista (REF)", "Mitigación climática, habilidades verdes y economía de las mujeres", "En formulación", "IKI / fondos climáticos", "Cerrar concepto, roles, medidas, indicadores y presupuesto."], ["Barrancabermeja después del petróleo", "Transición energética justa, derechos humanos y paz", "Nota conceptual formulada", "Embajada Alemania / transición justa", "Adaptar a fondos de DD. HH. y sociedad civil."], ["Casa Refugio", "Prevención, protección y atención de VBG", "Propuesta estructurada", "Entidades territoriales / cooperación de género", "Mantener presupuesto estándar y ficha de capacidad."], ["Escuela de Formación de Mujeres", "Derechos, liderazgo, paz y participación", "Propuesta estructurada", "Fondos públicos / cooperación / embajadas", "Definir módulos y costos unitarios."], ["Empleo para Todas", "Empleo, autonomía económica y justicia económica feminista", "Modelo sistematizado", "Fundaciones / empleo / cooperación", "Convertir en ficha modular replicable."], ["Agroenergía con mujeres", "Energía comunitaria, ruralidad y género", "Experiencia sistematizada", "Fondos climáticos / energía comunitaria / IKI", "Usar artículo y evidencias para transición energética."], ["Nuevas masculinidades", "Prevención de violencias y educación", "Experiencia sistematizada", "Prevención VBG / educación / juventud", "Preparar paquete de réplica."], ["Casa Museo y memoria feminista", "Memoria, cultura y derechos humanos", "Línea de proyecto", "UNESCO / MinCultura / cooperación", "Definir productos culturales y pedagógicos."], ["Guardianas de la naturaleza, la vida y la paz", "Clima, paz y género", "Base de escalamiento", "ONU Mujeres / KAIROS / fondos climáticos", "Extraer resultados, indicadores y componentes replicables."]]};
+const $=id=>document.getElementById(id);
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sortText=(a,b)=>String(a??'').localeCompare(String(b??''),'es',{sensitivity:'base',numeric:true});
+let DB;
+try{DB=JSON.parse(localStorage.getItem('ofp-catalog-v6'))||JSON.stringify(INITIAL);}catch(e){DB=JSON.parse(JSON.stringify(INITIAL));}
+let calls=DB.opportunities,view='cards',filtered=[];
+let saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem('ofp-catalog-v6-saved')||'[]'));}catch(e){}
+
+const fields=['theme_family','source','decision','priority','status','category','scope','line','project','language','eligibility'];
+
+function persist(){
+  const clean={opportunities:calls.map(c=>{const x={...c};delete x.searchText;delete x.searchCompact;return x;}),projects:DB.projects};
+  localStorage.setItem('ofp-catalog-v6',JSON.stringify(clean));
+  localStorage.setItem('ofp-catalog-v6-saved',JSON.stringify([...saved]));
+}
+function score(c){
+  const effortBenefit=6-Number(c.effort||3);
+  return Math.round((Number(c.fit||3)*30+Number(c.eligibility_score||3)*25+Number(c.access||3)*20+Number(c.alliance||3)*10+effortBenefit*15)/5);
+}
+function badgeClass(v){
+  const d=norm(v);
+  if(d.includes('no aplicar')||d.includes('descart'))return'bad';
+  if(d==='aplicar'||d.includes('formular'))return'ok';
+  if(d.includes('buscar alianza')||d.includes('revisar')||d.includes('analizar')||d.includes('preparar'))return'warn';
+  return'info';
+}
+function prepare(){
+  for(const c of calls){
+    c.searchText=norm([c.id,c.name,c.funder,c.source,c.category,c.scope,c.territory,c.period,c.deadline,c.amount,c.status,c.priority,c.decision,c.project,c.line,c.eligibility,c.counterpart,c.partners,c.language,c.reason,c.requirements,c.theme_family].join(' '));
+    c.searchCompact=c.searchText.replace(/[^a-z0-9]/g,'');
+  }
+}
+function options(id,vals){
+  const el=$(id);
+  [...new Set(vals)].filter(Boolean).sort(sortText).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);});
+}
+function populateFilters(){
+  for(const id of fields){
+    const el=$(id); while(el.options.length>1)el.remove(1);
+    options(id,calls.map(c=>c[id]));
+  }
+}
+function matches(c){
+  const q=norm($('search').value);
+  if(q){
+    const tokens=q.split(/\s+/).filter(Boolean);
+    if(!tokens.every(t=>c.searchText.includes(t)||c.searchCompact.includes(t.replace(/[^a-z0-9]/g,''))))return false;
+  }
+  for(const id of fields)if($(id).value&&c[id]!==$(id).value)return false;
+  return true;
+}
+function sorter(a,b){
+  const s=$('sort').value;
+  if(s==='name')return sortText(a.name,b.name);
+  if(s==='priority'){const r={'Muy alta':0,'Alta':1,'Media':2,'Baja':3,'Histórico':4};return (r[a.priority]??9)-(r[b.priority]??9)||sortText(a.name,b.name);}
+  if(s==='deadline'){const da=a.deadline?new Date(a.deadline).getTime():Infinity,db=b.deadline?new Date(b.deadline).getTime():Infinity;return da-db||sortText(a.name,b.name);}
+  return score(b)-score(a)||sortText(a.name,b.name);
+}
+function chips(c){
+  return `<span class="badge ${badgeClass(c.decision)}">${esc(c.decision)}</span><span class="badge neutral">${esc(c.priority)}</span><span class="chip">${score(c)}/100</span>`;
+}
+function card(c){
+  return `<article class="call">
+    <div class="call-top"><span class="call-id">${esc(c.id)} · ${esc(c.source)}</span><button class="save ${saved.has(c.id)?'saved':''}" data-save="${esc(c.id)}" title="Priorizar">${saved.has(c.id)?'★':'☆'}</button></div>
+    <h3>${esc(c.name)}</h3>
+    <p class="funder">${esc(c.funder)}</p>
+    <div class="tags">${chips(c)}</div>
+    <p><b>Familia:</b> ${esc(c.theme_family||'—')}</p>
+    <p><b>Línea OFP:</b> ${esc(c.line||'—')}</p>
+    <p><b>Proyecto:</b> ${esc(c.project||'—')}</p>
+    <p><b>Cierre:</b> ${esc(c.deadline||'Por verificar')} · <b>Monto:</b> ${esc(c.amount||'Por verificar')}</p>
+    <p class="small">${esc(c.reason||'')}</p>
+    <div class="card-actions"><button class="primary" data-open="${esc(c.id)}">Ficha completa</button>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Fuente oficial ↗</a>`:''}</div>
+  </article>`;
+}
+function table(list){
+  return `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Convocatoria</th><th>Familia</th><th>Financiador</th><th>Origen</th><th>Tipo</th><th>Ámbito</th><th>Proyecto</th><th>Cierre</th><th>Monto</th><th>Elegibilidad</th><th>Decisión</th><th>Estado</th><th>Puntaje</th></tr></thead><tbody>
+  ${list.map(c=>`<tr><td>${esc(c.id)}</td><td><button data-open="${esc(c.id)}" style="border:0;background:none;color:#5b2470;font-weight:800;cursor:pointer;text-align:left">${esc(c.name)}</button></td><td>${esc(c.theme_family)}</td><td>${esc(c.funder)}</td><td>${esc(c.source)}</td><td>${esc(c.category)}</td><td>${esc(c.scope)}</td><td>${esc(c.project||'—')}</td><td>${esc(c.deadline||'—')}</td><td>${esc(c.amount)}</td><td>${esc(c.eligibility)}</td><td><span class="badge ${badgeClass(c.decision)}">${esc(c.decision)}</span></td><td>${esc(c.status)}</td><td>${score(c)}/100</td></tr>`).join('')}</tbody></table></div>`;
+}
+function render(){
+  filtered=calls.filter(matches).sort(sorter);
+  $('resultCount').textContent=`${filtered.length} de ${calls.length} convocatorias`;
+  const active=fields.filter(id=>$(id).value);
+  if($('search').value.trim())active.unshift('search');
+  $('activeFilters').innerHTML=active.map(id=>`<span class="chip">${esc(id==='search'?'Buscar: '+$('search').value:$(id).selectedOptions[0].textContent)}</span>`).join('');
+  if(!filtered.length){$('results').innerHTML='<div class="empty"><h3>No hay resultados</h3><p>La combinación de filtros no devuelve convocatorias.</p><button data-action="reset">Restablecer filtros</button></div>';return;}
+  const group=$('group').value;
+  if(!group){$('results').innerHTML=view==='cards'?`<div class="grid">${filtered.map(card).join('')}</div>`:table(filtered);return;}
+  const g={};for(const c of filtered)(g[c[group]||'Sin clasificar']??=[]).push(c);
+  $('results').innerHTML=Object.keys(g).sort(sortText).map(k=>`<h2 style="color:var(--ofp)">${esc(k)} <small class="small">${g[k].length}</small></h2>${view==='cards'?`<div class="grid">${g[k].map(card).join('')}</div>`:table(g[k])}`).join('');
+}
+function reset(){
+  for(const id of fields)$(id).value='';
+  $('search').value='';$('sort').value='score';$('group').value='';render();
+}
+function setPage(page){
+  document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!=='page-'+page);
+  document.querySelectorAll('[data-page]').forEach(e=>e.setAttribute('aria-selected',String(e.dataset.page===page)));
+  if(page==='saved')renderSaved();
+}
+function openCall(id){
+  const c=calls.find(x=>x.id===id);if(!c)return;
+  $('dialogTitle').textContent=c.id+' · '+c.name;
+  const rows=[
+    ['Financiador',c.funder],['Familia temática',c.theme_family],['Origen',c.source],['Tipo de fuente',c.category],['Ámbito',c.scope],['Territorio',c.territory],
+    ['Periodo trabajado',c.period],['Fecha de cierre',c.deadline||'Por verificar'],['Monto',c.amount],['Estado',c.status],['Prioridad',c.priority],
+    ['Decisión',c.decision],['Línea OFP',c.line],['Proyecto asociado',c.project||'—'],['Elegibilidad',c.eligibility],['Socios / consorcio',c.partners],
+    ['Contrapartida',c.counterpart],['Idioma',c.language],['Razón',c.reason],['Requisitos / observaciones',c.requirements||'—']
+  ];
+  $('dialogContent').innerHTML=`<div class="detail-hero"><div><h2>${esc(c.name)}</h2><p class="funder">${esc(c.funder)}</p><div class="tags">${chips(c)}</div></div><div class="detail-score">${score(c)}<small style="display:block;font-size:10px">/100</small></div></div><dl class="details">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>${c.url?`<p><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Abrir fuente oficial ↗</a></p>`:''}`;
+  $('detailDialog').showModal();
+}
+function renderSaved(){
+  const list=calls.filter(c=>saved.has(c.id)).sort(sorter);
+  $('savedList').innerHTML=list.length?list.map(card).join(''):'<div class="empty"><h3>Aún no hay priorizadas</h3><p>Marca ☆ en una convocatoria para agregarla aquí.</p></div>';
+}
+function renderFamilies(){
+  const counts={};for(const c of calls){for(const f of String(c.theme_family||'OTRAS').split(' · '))(counts[f]=(counts[f]||0)+1);}
+  $('familyGrid').innerHTML=Object.keys(counts).sort(sortText).map(f=>`<div class="family-card"><strong>${counts[f]}</strong><h3>${esc(f)}</h3><button data-family="${esc(f)}" style="border:0;background:#eee5f1;color:var(--ofp);padding:7px 9px;border-radius:7px;font-weight:800;cursor:pointer">Ver convocatorias</button></div>`).join('');
+}
+function exportCSV(){
+  const cols=['ID','Convocatoria','Familia','Financiador','Origen','Tipo','Ámbito','Territorio','Cierre','Monto','Estado','Prioridad','Decisión','Proyecto','Línea OFP','Elegibilidad','Socios','Contrapartida','Idioma','Puntaje','Razón','URL'];
+  const rows=filtered.map(c=>[c.id,c.name,c.theme_family,c.funder,c.source,c.category,c.scope,c.territory,c.deadline,c.amount,c.status,c.priority,c.decision,c.project,c.line,c.eligibility,c.partners,c.counterpart,c.language,score(c),c.reason,c.url]);
+  const csv='\ufeff'+[cols,...rows].map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='OFP_convocatorias_filtradas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800);
+}
+function importPayload(payload){
+  const items=Array.isArray(payload)?payload:(payload.opportunities||[]);
+  if(!Array.isArray(items))throw new Error('El JSON no contiene opportunities.');
+  let added=0,updated=0;
+  for(const raw of items){
+    if(!raw.name)continue;
+    const key=norm(raw.name+'|'+(raw.funder||'')),idx=calls.findIndex(x=>norm(x.name+'|'+x.funder)===key);
+    const n={...raw};
+    n.id=idx>=0?calls[idx].id:`MON-${String(calls.length+1).padStart(3,'0')}`;
+    n.source=raw.source||'Monitor L/J';n.category=raw.category||raw.type||'Por clasificar';n.territory=raw.territory||raw.scope||'Por verificar';
+    n.line=raw.line||(Array.isArray(raw.lines)?raw.lines.join(' / '):'');n.eligibility_score=Number(raw.eligibility_score||3);
+    n.fit=Number(raw.fit||3);n.access=Number(raw.access||3);n.effort=Number(raw.effort||3);n.alliance=Number(raw.alliance||3);
+    const low=norm((n.line||'')+' '+(n.reason||'')+' '+n.name),fs=[];
+    const rules={"GÉNERO Y DERECHOS": ["género", "mujeres", "feminista", "vbg", "derechos humanos", "masculinidades"], "AUTONOMÍA ECONÓMICA": ["autonomía económica", "empleo", "economía", "productoras", "emprendimiento"], "CLIMA Y TERRITORIO": ["clima", "agroecología", "energía", "biodiversidad", "restauración", "ambiente", "ruralidad"], "PAZ Y PARTICIPACIÓN": ["paz", "participación", "democracia", "comunitaria"], "CULTURA Y MEMORIA": ["cultura", "memoria", "patrimonio"], "FORTALECIMIENTO": ["fortalecimiento", "innovación social", "impacto", "escalamiento"]};
+    for(const [fam,kws] of Object.entries(rules))if(kws.some(k=>low.includes(norm(k))))fs.push(fam);
+    n.theme_family=fs.length?fs.join(' · '):'OTRAS OPORTUNIDADES';
+    if(idx>=0){calls[idx]={...calls[idx],...n};updated++;}else{calls.push(n);added++;}
+  }
+  DB.opportunities=calls;prepare();persist();populateFilters();render();renderFamilies();$('importStatus').textContent=`${added} nuevas y ${updated} actualizadas.`;setPage('catalog');
+}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,1800);}
+
+prepare();populateFilters();
+$('stats').innerHTML=`<span><strong>${calls.length}</strong><small>convocatorias</small></span><span><strong>${calls.filter(c=>['Muy alta','Alta'].includes(c.priority)).length}</strong><small>prioridad alta</small></span><span><strong>${calls.filter(c=>/Presentada|Formulada|Preseleccionada|No adjudicada/.test(c.status)).length}</strong><small>formuladas/presentadas</small></span><span><strong>${DB.projects.length}</strong><small>proyectos en banco</small></span><span><strong>${saved.size}</strong><small>priorizadas por OFP</small></span>`;
+$('projectsList').innerHTML=DB.projects.map(p=>`<article class="project"><h3>${esc(p[0])}</h3><p><b>Línea:</b> ${esc(p[1])}</p><p><b>Madurez:</b> ${esc(p[2])}</p><p><b>Financiadores:</b> ${esc(p[3])}</p><p><b>Siguiente paso:</b> ${esc(p[4])}</p></article>`).join('');
+renderFamilies();
+
+for(const id of [...fields,'search','sort','group'])$(id).addEventListener(id==='search'?'input':'change',render);
+$('reset').onclick=reset;
+$('cardsView').onclick=()=>{view='cards';$('cardsView').classList.add('active');$('tableView').classList.remove('active');render();};
+$('tableView').onclick=()=>{view='table';$('tableView').classList.add('active');$('cardsView').classList.remove('active');render();};
+$('exportCSV').onclick=exportCSV;
+$('toggleFilters').onclick=()=>$('filters').classList.toggle('open');
+$('closeDialog').onclick=()=>$('detailDialog').close();
+$('detailDialog').addEventListener('cancel',e=>{e.preventDefault();$('detailDialog').close();});
+$('exportJSON').onclick=()=>{const clean={opportunities:calls.map(c=>{const x={...c};delete x.searchText;delete x.searchCompact;return x;}),projects:DB.projects};const blob=new Blob([JSON.stringify(clean,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='OFP_convocatorias_respaldo.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),800);};
+$('importJSON').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{importPayload(JSON.parse(r.result));}catch(err){$('importStatus').textContent='Error: '+err.message;}};r.readAsText(f);});
+$('restore').onclick=()=>{if(confirm('¿Restaurar base inicial y borrar cambios locales?')){localStorage.removeItem('ofp-catalog-v6');localStorage.removeItem('ofp-catalog-v6-saved');location.reload();}};
+
+document.addEventListener('click',e=>{
+  const page=e.target.closest('[data-page]');if(page){setPage(page.dataset.page);return;}
+  const open=e.target.closest('[data-open]');if(open){openCall(open.dataset.open);return;}
+  const save=e.target.closest('[data-save]');if(save){const id=save.dataset.save;if(saved.has(id))saved.delete(id);else saved.add(id);persist();render();renderSaved();$('stats').lastElementChild.querySelector('strong').textContent=saved.size;toast(saved.has(id)?'Agregada a priorizadas':'Retirada de priorizadas');return;}
+  const fam=e.target.closest('[data-family]');if(fam){setPage('catalog');$('theme_family').value=fam.dataset.family;render();return;}
+  if(e.target.closest('[data-action="reset"]'))reset();
+});
+render();renderSaved();
+</script>
+</body>
+</html>
